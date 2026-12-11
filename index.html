@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeatherNow | Live Weather Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <a class="brand" href="#" data-view="dashboard">
+            <span class="brand-icon">
+                <i class="fa-solid fa-cloud-sun"></i>
+            </span>
+            <span>WEATHER<span class="brand-accent">NOW</span></span>
+        </a>
+
+        <p class="nav-label">MENU</p>
+
+        <nav class="side-nav">
+
+            <a href="#dashboard" class="nav-link active" data-view="dashboard">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="#maps" class="nav-link" data-view="maps">
+                <i class="fa-solid fa-map-location-dot"></i>
+                <span>Maps</span>
+            </a>
+
+            <a href="#charts" class="nav-link" data-view="charts">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Charts</span>
+            </a>
+
+            <a href="#saved" class="nav-link" data-view="saved">
+                <i class="fa-solid fa-bookmark"></i>
+                <span>Saved Locations</span>
+            </a>
+
+            <a href="#calendar" class="nav-link" data-view="calendar">
+                <i class="fa-regular fa-calendar"></i>
+                <span>Calendar</span>
+            </a>
+
+            <a href="#air" class="nav-link" data-view="air">
+                <i class="fa-solid fa-wind"></i>
+                <span>Air Quality</span>
+            </a>
+
+            <a href="#settings" class="nav-link" data-view="settings">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-note">
+            <i class="fa-solid fa-cloud-bolt"></i>
+            <h3>Weather updates</h3>
+            <p>Live conditions and a 5-day outlook for the places you care about.</p>
+        </div>
+
+        <div class="sidebar-footer">
+            Powered by Open-Meteo
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div>
+                <p class="eyebrow">WEATHER OVERVIEW</p>
+                <h1 id="pageTitle">Dashboard</h1>
+            </div>
+
+            <div class="top-actions">
+
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input
+                        id="cityInput"
+                        type="text"
+                        placeholder="Search a city..."
+                        aria-label="Search city"
+                    >
+
+                    <button id="searchBtn" type="button">
+                        Search
+                    </button>
+                </div>
+
+                <button id="themeBtn" class="icon-btn" type="button">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <p id="errorMessage" class="status-message" role="status"></p>
+
+
+        <!-- DASHBOARD VIEW -->
+        <section id="dashboardView" class="view-panel">
+
+            <div class="welcome-row">
+
+                <div>
+                    <p class="eyebrow">CURRENT LOCATION</p>
+
+                    <h2 id="cityName">
+                        <i class="fa-solid fa-location-dot"></i>
+                        Chennai
+                    </h2>
+                </div>
+
+                <div class="date-pill">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span id="date">--</span>
+                    <span class="date-divider">•</span>
+                    <span id="time">--</span>
+                </div>
+
+            </div>
+
+
+            <div class="weather-grid">
+
+                <!-- CURRENT WEATHER -->
+                <article class="card current-card">
+
+                    <div class="card-heading">
+                        <span>Current Weather</span>
+
+                        <span class="live-badge">
+                            <span></span> LIVE
+                        </span>
+                    </div>
+
+                    <div class="current-main">
+
+                        <div>
+                            <p id="location" class="muted">
+                                Chennai, India
+                            </p>
+
+                            <div class="temperature" id="temperature">
+                                --°C
+                            </div>
+
+                            <p id="description" class="weather-description">
+                                Loading...
+                            </p>
+                        </div>
+
+                        <div id="weatherIcon" class="big-weather-icon">
+                            🌤️
+                        </div>
+
+                    </div>
+
+                    <div class="feels-row">
+
+                        <span>
+                            Feels like
+                            <strong id="feelsLike">--°C</strong>
+                        </span>
+
+                        <span>
+                            <i class="fa-solid fa-wind"></i>
+                            <strong id="wind">--</strong>
+                        </span>
+
+                    </div>
+
+                </article>
+
+
+                <!-- TEMPERATURE CHART -->
+                <article class="card chart-card">
+
+                    <div class="card-heading">
+                        <span>Temperature Trend</span>
+
+                        <button class="text-button" data-go="charts">
+                            View details
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <div class="chart-wrap">
+                        <canvas id="tempChart"></canvas>
+                    </div>
+
+                </article>
+
+
+                <!-- HOURLY FORECAST -->
+                <article class="card hourly-card">
+
+                    <div class="card-heading">
+                        <span>Hourly Forecast</span>
+                        <span class="muted small">Next hours</span>
+                    </div>
+
+                    <div id="hourlyForecast" class="hourly-list">
+                        <p class="muted">Loading forecast...</p>
+                    </div>
+
+                </article>
+
+
+                <!-- FIVE DAY FORECAST -->
+                <article class="card forecast-card">
+
+                    <div class="card-heading">
+                        <span>5-Day Forecast</span>
+                        <span class="muted small">Upcoming days</span>
+                    </div>
+
+                    <div id="forecastList" class="forecast-list">
+                        <p class="muted">Loading forecast...</p>
+                    </div>
+
+                </article>
+
+
+                <!-- HUMIDITY -->
+                <article class="card metric-card">
+
+                    <div class="metric-icon purple">
+                        <i class="fa-solid fa-droplet"></i>
+                    </div>
+
+                    <p class="muted">Humidity</p>
+                    <h3 id="humidity">--%</h3>
+
+                    <span class="metric-caption">
+                        Relative humidity
+                    </span>
+
+                </article>
+
+
+                <!-- RAIN -->
+                <article class="card metric-card">
+
+                    <div class="metric-icon blue">
+                        <i class="fa-solid fa-cloud-rain"></i>
+                    </div>
+
+                    <p class="muted">Rain Chance</p>
+                    <h3 id="rain">--%</h3>
+
+                    <span class="metric-caption">
+                        Today's probability
+                    </span>
+
+                </article>
+
+
+                <!-- UV -->
+                <article class="card metric-card">
+
+                    <div class="metric-icon orange">
+                        <i class="fa-solid fa-sun"></i>
+                    </div>
+
+                    <p class="muted">UV Index</p>
+                    <h3 id="uv">--</h3>
+
+                    <span id="uvLevel" class="metric-caption">
+                        --
+                    </span>
+
+                </article>
+
+
+                <!-- CLOUD COVER -->
+                <article class="card metric-card">
+
+                    <div class="metric-icon cyan">
+                        <i class="fa-solid fa-cloud"></i>
+                    </div>
+
+                    <p class="muted">Cloud Cover</p>
+                    <h3 id="cloud">--%</h3>
+
+                    <span class="metric-caption">
+                        Sky coverage
+                    </span>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- OTHER SIDEBAR PAGES -->
+        <section id="extraView" class="view-panel" hidden></section>
+
+
+        <footer class="main-footer">
+            WeatherNow
+            <span>•</span>
+            Weather data provided by Open-Meteo
+        </footer>
+
+    </main>
+
+</div>
+
+
+<script src="script.js"></script>
+
+</body>
+</html>
